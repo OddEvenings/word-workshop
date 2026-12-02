@@ -32,3 +32,10 @@ The first game, still on the home screen under Creature Quest 2. Students explor
 
 - `creatures.js`: the 100 creature designs, drawn in code
 - `quest.js`: the game
+
+## Word Parts
+
+Guided-notes pages with a word sort for roots and suffixes, in `word-parts/`. Open `word-parts/index.html` on the site to pick a page.
+
+- `word-parts/latin-roots-aud-vis.html`: Latin roots aud (hear) and vis (see)
+- `word-parts/suffixes-en-ic.html`: suffixes -en (to make) and -ic (related to)
