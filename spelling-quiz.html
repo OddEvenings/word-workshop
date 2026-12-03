@@ -10,27 +10,34 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.45}
 main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:30px;margin:0 0 4px}
+h2{font-size:22px;margin:0 0 10px}
 .sub{color:var(--mute);margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-.grades{display:flex;gap:10px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--acc);padding:10px 18px;background:#fff;color:var(--acc);font-weight:700}
 button.on,button.primary{background:var(--acc);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-label.name{display:block;font-weight:600;margin-bottom:6px}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button.small{font-size:15px;padding:6px 12px}
+label.lbl{display:block;font-weight:600;margin-bottom:6px}
 input{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 input:focus{outline:none;border-color:var(--acc)}
 ol{list-style:none;padding:0;margin:0}
-li{display:grid;grid-template-columns:36px 1fr 1fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-li:last-child{border-bottom:0}
+li.q{display:grid;grid-template-columns:36px 1fr 1fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+li.q:last-child{border-bottom:0}
 .num{font-weight:800;color:var(--acc);font-size:20px}
-.fix{grid-column:2/4;font-size:16px;color:var(--bad);display:none}
-li.right input{border-color:var(--ok);background:var(--okbg)}
-li.wrong input{border-color:var(--bad);background:var(--badbg)}
-li.wrong .fix{display:block}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.score{font-size:22px;font-weight:800;margin-top:16px;display:none}
+.msg{margin-top:12px;font-weight:600;color:var(--bad);min-height:1.4em}
+.done{text-align:center;padding:30px 20px}
+.done .big{font-size:26px;font-weight:800;margin-bottom:8px}
 .hidden{display:none}
-@media (max-width:560px){li{grid-template-columns:30px 1fr}li input{grid-column:2}.fix{grid-column:2}}
+.teacherlink{text-align:center;margin-top:28px}
+.teacherlink button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;text-decoration:underline;padding:4px}
+.res{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.res .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.res .meta{color:var(--mute);font-size:15px;font-weight:400}
+.res table{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px}
+.res td{padding:4px 6px;border-top:1px solid var(--line)}
+.r{color:var(--ok);font-weight:700}.w{color:var(--bad);font-weight:700}
+@media (max-width:560px){li.q{grid-template-columns:30px 1fr}li.q input{grid-column:2}}
 </style>
 </head>
 <body>
@@ -38,73 +45,123 @@ li.wrong .fix{display:block}
   <h1>Week 16 Spelling Quiz</h1>
   <p class="sub">Read each meaning. Type the vocabulary word that matches it.</p>
 
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:10px">Pick your grade</div>
-    <div class="grades">
-      <button data-g="3rd">3rd grade</button>
-      <button data-g="4th">4th grade</button>
+  <section id="student">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:10px">Pick your grade</div>
+      <div class="row">
+        <button data-g="3rd">3rd grade</button>
+        <button data-g="4th">4th grade</button>
+      </div>
     </div>
-  </div>
+    <div class="card hidden" id="quiz">
+      <label class="lbl" for="who">Your name</label>
+      <input id="who" autocomplete="off" placeholder="Type your first and last name">
+      <ol id="list" style="margin-top:12px"></ol>
+      <div class="row" style="margin-top:16px"><button class="primary" id="submit">Turn in my quiz</button></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </section>
 
-  <div class="card hidden" id="quiz">
-    <label class="name" for="who">Your name</label>
-    <input id="who" autocomplete="off" placeholder="Type your name">
-    <ol id="list" style="margin-top:12px"></ol>
-    <div class="actions">
-      <button class="primary" id="check">Check my answers</button>
-      <button id="again">Start over</button>
+  <section id="done" class="card done hidden">
+    <div class="big">Your quiz was turned in.</div>
+    <p class="sub">Your teacher will check your answers.</p>
+    <button id="next">Next student</button>
+  </section>
+
+  <section id="teacher" class="hidden">
+    <div class="card" id="lock">
+      <h2>Teacher</h2>
+      <label class="lbl" for="code">Teacher code</label>
+      <input id="code" type="password" inputmode="numeric" autocomplete="off">
+      <div class="row" style="margin-top:12px"><button class="primary" id="unlock">Show scores</button><button id="back1">Back</button></div>
+      <div class="msg" id="codemsg"></div>
     </div>
-    <div class="score" id="score"></div>
-  </div>
+    <div class="card hidden" id="results">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Scores on this computer</h2><button id="back2" class="small">Lock and go back</button></div>
+      <div id="reslist"></div>
+      <div class="row" style="margin-top:16px" id="clearrow"><button class="danger small" id="clear">Delete all scores</button></div>
+      <div class="row hidden" style="margin-top:16px" id="confirmrow"><span>Delete every score on this computer?</span><button class="danger small" id="yes">Yes, delete</button><button class="small" id="no">Cancel</button></div>
+    </div>
+  </section>
+
+  <div class="teacherlink" id="tl"><button id="openteacher">Teacher</button></div>
 </main>
 <script>
-var Q={
-"3rd":[["drowsy","Sleepy and not able to think clearly."],
-["burden","Something that is heavy to carry."],
-["greedily","Taking more than you need, in a selfish way."],
-["reassuring","Trying to keep someone from worrying about something."],
-["unnoticed","Not seen by anyone."],
-["hesitation","A pause that shows you are unsure about doing something."]],
-"4th":[["tyrant","A powerful person who rules others in a cruel or unreasonable way."],
-["furious","Very, very angry."],
-["secure","To make an area safe by guarding or protecting it."],
-["surrendered","Gave up and agreed that the other side won."],
-["occasionally","Only once in a while; not often."],
-["rebellion","When people defy authority and fight for change in their political system."]]};
-var grade=null,checked=false;
-var $=function(s){return document.querySelector(s)};
+var MEANINGS={
+"3rd":["Sleepy and not able to think clearly.","Something that is heavy to carry.","Taking more than you need, in a selfish way.","Trying to keep someone from worrying about something.","Not seen by anyone.","A pause that shows you are unsure about doing something."],
+"4th":["A powerful person who rules others in a cruel or unreasonable way.","Very, very angry.","To make an area safe by guarding or protecting it.","Gave up and agreed that the other side won.","Only once in a while; not often.","When people defy authority and fight for change in their political system."]};
+// The answer key is locked with the teacher code, so it is not readable in the page source.
+var LOCK={check:"d493a47e905ac91a2e693c78bb639c81c9459c0e4d9452743de9fb02bd501b43",blob:"WZ0wbjqUtiRxwIWeGQN46V+Z99TwQ96Yi8ZIN9X5RjIc7chH3Oeod7KV1Km2db/XHQgxke9PmsF0d5xvWMUyxkR+0XZjiJ82tJ415S/Uphc6rYHL7Yxu2OhczPo2/AeXpLnXk43Vu73LoWqCgjpa85wDQS1r6lm52No/YlSGvhtrwYS4yDCN+oDRRrnbMoNNwkaoBlfub7fP"};
+var STORE="ww-week16-spelling-submissions";
+var grade=null,$=function(s){return document.querySelector(s)};
+function show(id){["student","done","teacher"].forEach(function(x){$("#"+x).classList.toggle("hidden",x!==id)});$("#tl").classList.toggle("hidden",id==="teacher")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||[]}catch(e){return memory}}
+var memory=[];
+function save(list){memory=list;try{localStorage.setItem(STORE,JSON.stringify(list))}catch(e){}}
 function build(){
-  checked=false;$("#score").style.display="none";$("#check").disabled=false;
-  $("#list").innerHTML=Q[grade].map(function(q,i){
-    return '<li><span class="num">'+(i+1)+'.</span><span>'+q[1]+'</span>'+
-      '<input data-i="'+i+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Answer '+(i+1)+'">'+
-      '<span class="fix">Correct spelling: <b>'+q[0]+'</b></span></li>';
+  $("#msg").textContent="";
+  $("#list").innerHTML=MEANINGS[grade].map(function(m,i){
+    return '<li class="q"><span class="num">'+(i+1)+'.</span><span>'+m+'</span>'+
+      '<input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Answer '+(i+1)+'"></li>';
   }).join("");
   $("#quiz").classList.remove("hidden");
-  var first=$("#list input");if(first)first.focus();
 }
 document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){
-  grade=b.dataset.g;document.querySelectorAll("[data-g]").forEach(function(x){x.classList.toggle("on",x===b)});build();
+  grade=b.dataset.g;document.querySelectorAll("[data-g]").forEach(function(x){x.classList.toggle("on",x===b)});build();$("#who").focus();
 }});
-$("#check").onclick=function(){
-  var right=0,items=document.querySelectorAll("#list li");
-  items.forEach(function(li,i){
-    var v=li.querySelector("input").value.trim().toLowerCase();
-    var ok=v===Q[grade][i][0];if(ok)right++;
-    li.classList.toggle("right",ok);li.classList.toggle("wrong",!ok);
-    li.querySelector("input").readOnly=true;
-  });
+$("#submit").onclick=function(){
   var who=$("#who").value.trim();
-  var s=$("#score");s.style.display="block";
-  s.textContent=(who?who+": ":"")+right+" out of "+items.length+" correct"+(right===items.length?". Great job!":"");
-  $("#check").disabled=true;checked=true;
+  if(!who){$("#msg").textContent="Please type your name first.";$("#who").focus();return}
+  var ans=[].map.call(document.querySelectorAll("#list input"),function(x){return x.value.trim()});
+  var blank=ans.filter(function(a){return !a}).length;
+  if(blank&&$("#submit").dataset.warned!=="1"){$("#msg").textContent="You left "+blank+" blank. Fill them in, or press Turn in again to turn it in anyway.";$("#submit").dataset.warned="1";return}
+  var list=load();list.push({name:who,grade:grade,answers:ans,time:new Date().toISOString()});save(list);
+  $("#submit").dataset.warned="";show("done");
 };
-$("#again").onclick=function(){if(grade)build()};
+$("#next").onclick=function(){
+  grade=null;$("#who").value="";$("#quiz").classList.add("hidden");
+  document.querySelectorAll("[data-g]").forEach(function(x){x.classList.remove("on")});show("student");
+};
 document.addEventListener("keydown",function(e){
-  if(e.key!=="Enter"||!e.target.matches("#list input"))return;
-  var ins=[].slice.call(document.querySelectorAll("#list input")),i=ins.indexOf(e.target);
-  if(i<ins.length-1)ins[i+1].focus();else if(!checked)$("#check").click();
+  if(e.key!=="Enter")return;
+  if(e.target.id==="code"){$("#unlock").click();return}
+  if(!e.target.matches("#list input, #who"))return;
+  var ins=[$("#who")].concat([].slice.call(document.querySelectorAll("#list input"))),i=ins.indexOf(e.target);
+  if(i<ins.length-1)ins[i+1].focus();
 });
+// teacher
+var KEY=null;
+async function sha(s){return new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))}
+function hex(b){return [].map.call(b,function(x){return x.toString(16).padStart(2,"0")}).join("")}
+async function unlock(code){
+  if(hex(await sha("ww16-check:"+code))!==LOCK.check)return null;
+  var data=Uint8Array.from(atob(LOCK.blob),function(c){return c.charCodeAt(0)}),ks=[];
+  for(var i=0;ks.length<data.length;i++)ks=ks.concat([].slice.call(await sha("ww16-key:"+code+":"+i)));
+  return JSON.parse(new TextDecoder().decode(data.map(function(b,i){return b^ks[i]})));
+}
+$("#openteacher").onclick=function(){show("teacher");$("#lock").classList.remove("hidden");$("#results").classList.add("hidden");$("#code").value="";$("#codemsg").textContent="";$("#code").focus()};
+$("#back1").onclick=$("#back2").onclick=function(){KEY=null;show("student")};
+$("#unlock").onclick=async function(){
+  var k=await unlock($("#code").value.trim());
+  if(!k){$("#codemsg").textContent="That code is not right.";return}
+  KEY=k;$("#code").value="";$("#lock").classList.add("hidden");$("#results").classList.remove("hidden");renderResults();
+};
+function renderResults(){
+  var list=load();
+  $("#clearrow").classList.toggle("hidden",!list.length);$("#confirmrow").classList.add("hidden");
+  if(!list.length){$("#reslist").innerHTML='<p class="sub" style="margin-top:12px">No quizzes have been turned in on this computer yet.</p>';return}
+  $("#reslist").innerHTML=list.slice().reverse().map(function(s){
+    var key=KEY[s.grade],right=0;
+    var rows=key.map(function(w,i){var a=s.answers[i]||"",ok=a.toLowerCase()===w;if(ok)right++;
+      return '<tr><td>'+(i+1)+'.</td><td class="'+(ok?"r":"w")+'">'+(a?esc(a):"(blank)")+'</td><td>'+(ok?"✓":"Correct: "+w)+'</td></tr>'}).join("");
+    var t=new Date(s.time);
+    return '<div class="res"><div class="top"><span>'+esc(s.name)+' <span class="meta">· '+s.grade+' grade · '+t.toLocaleDateString()+' '+t.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+'</span></span><span>'+right+' / '+key.length+'</span></div><table>'+rows+'</table></div>';
+  }).join("");
+}
+$("#clear").onclick=function(){$("#clearrow").classList.add("hidden");$("#confirmrow").classList.remove("hidden")};
+$("#no").onclick=function(){$("#clearrow").classList.remove("hidden");$("#confirmrow").classList.add("hidden")};
+$("#yes").onclick=function(){save([]);renderResults()};
 </script>
 </body>
 </html>
