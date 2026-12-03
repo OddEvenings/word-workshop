@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 16 Spelling Quiz</title>
+<style>
+:root{--ink:#1f2a44;--mute:#5a6275;--acc:#5b5bd6;--soft:#eef0ff;--line:#d7dbea;--ok:#1d8a4e;--okbg:#e6f6ec;--bad:#c0392b;--badbg:#fdecea;--bg:#f6f7fc;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:30px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.grades{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--acc);padding:10px 18px;background:#fff;color:var(--acc);font-weight:700}
+button.on,button.primary{background:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label.name{display:block;font-weight:600;margin-bottom:6px}
+input{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+ol{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:36px 1fr 1fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+.num{font-weight:800;color:var(--acc);font-size:20px}
+.fix{grid-column:2/4;font-size:16px;color:var(--bad);display:none}
+li.right input{border-color:var(--ok);background:var(--okbg)}
+li.wrong input{border-color:var(--bad);background:var(--badbg)}
+li.wrong .fix{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.score{font-size:22px;font-weight:800;margin-top:16px;display:none}
+.hidden{display:none}
+@media (max-width:560px){li{grid-template-columns:30px 1fr}li input{grid-column:2}.fix{grid-column:2}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Week 16 Spelling Quiz</h1>
+  <p class="sub">Read each meaning. Type the vocabulary word that matches it.</p>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:10px">Pick your grade</div>
+    <div class="grades">
+      <button data-g="3rd">3rd grade</button>
+      <button data-g="4th">4th grade</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="quiz">
+    <label class="name" for="who">Your name</label>
+    <input id="who" autocomplete="off" placeholder="Type your name">
+    <ol id="list" style="margin-top:12px"></ol>
+    <div class="actions">
+      <button class="primary" id="check">Check my answers</button>
+      <button id="again">Start over</button>
+    </div>
+    <div class="score" id="score"></div>
+  </div>
+</main>
+<script>
+var Q={
+"3rd":[["drowsy","Sleepy and not able to think clearly."],
+["burden","Something that is heavy to carry."],
+["greedily","Taking more than you need, in a selfish way."],
+["reassuring","Trying to keep someone from worrying about something."],
+["unnoticed","Not seen by anyone."],
+["hesitation","A pause that shows you are unsure about doing something."]],
+"4th":[["tyrant","A powerful person who rules others in a cruel or unreasonable way."],
+["furious","Very, very angry."],
+["secure","To make an area safe by guarding or protecting it."],
+["surrendered","Gave up and agreed that the other side won."],
+["occasionally","Only once in a while; not often."],
+["rebellion","When people defy authority and fight for change in their political system."]]};
+var grade=null,checked=false;
+var $=function(s){return document.querySelector(s)};
+function build(){
+  checked=false;$("#score").style.display="none";$("#check").disabled=false;
+  $("#list").innerHTML=Q[grade].map(function(q,i){
+    return '<li><span class="num">'+(i+1)+'.</span><span>'+q[1]+'</span>'+
+      '<input data-i="'+i+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Answer '+(i+1)+'">'+
+      '<span class="fix">Correct spelling: <b>'+q[0]+'</b></span></li>';
+  }).join("");
+  $("#quiz").classList.remove("hidden");
+  var first=$("#list input");if(first)first.focus();
+}
+document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){
+  grade=b.dataset.g;document.querySelectorAll("[data-g]").forEach(function(x){x.classList.toggle("on",x===b)});build();
+}});
+$("#check").onclick=function(){
+  var right=0,items=document.querySelectorAll("#list li");
+  items.forEach(function(li,i){
+    var v=li.querySelector("input").value.trim().toLowerCase();
+    var ok=v===Q[grade][i][0];if(ok)right++;
+    li.classList.toggle("right",ok);li.classList.toggle("wrong",!ok);
+    li.querySelector("input").readOnly=true;
+  });
+  var who=$("#who").value.trim();
+  var s=$("#score");s.style.display="block";
+  s.textContent=(who?who+": ":"")+right+" out of "+items.length+" correct"+(right===items.length?". Great job!":"");
+  $("#check").disabled=true;checked=true;
+};
+$("#again").onclick=function(){if(grade)build()};
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||!e.target.matches("#list input"))return;
+  var ins=[].slice.call(document.querySelectorAll("#list input")),i=ins.indexOf(e.target);
+  if(i<ins.length-1)ins[i+1].focus();else if(!checked)$("#check").click();
+});
+</script>
+</body>
+</html>
