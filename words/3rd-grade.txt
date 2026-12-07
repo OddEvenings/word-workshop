@@ -2,11 +2,15 @@
 # Put one word per line like this:  word - meaning
 # Lines that start with # are notes and are skipped.
 
-Title: Week 16 Vocab 3rd Grade
+Title: Week 17 Vocab 3rd Grade
 
-greedily - Taking more than you need, in a selfish way.
-hesitation - A pause that shows you are unsure about doing something.
-burden - Something that is heavy to carry.
-unnoticed - Not seen by anyone.
-drowsy - Sleepy and not able to think clearly.
-reassuring - Trying to keep someone from worrying about something.
+collaboration - Working together in a group to get a job done.
+determination - Not giving up and trying again until you succeed.
+apprehensive - Worried that something bad might happen.
+deflected - Made something that was moving go a different way.
+intercepted - Stopped something before it got where it was going.
+symbiosis - Two partners working closely together so that both of them are helped.
+unity - People joining together for the same goal or idea.
+technical - Having to do with the basic skills you need for a sport or activity.
+competition - A contest between people or teams.
+sprawling - Spread out with arms and legs stretched wide.
