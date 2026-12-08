@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suffixes: -er and -or</title>
+<style>
+:root{
+  --bg:#f6f4ee; --card:#ffffff; --ink:#1f2430; --muted:#5d6475; --line:#d9d5ca;
+  --a:#2f6fdb; --a-soft:#e3ecfb; --b:#d9622b; --b-soft:#fbe8de;
+  --ok:#2e8b57; --ok-soft:#e1f3e8; --bad:#c0392b; --bad-soft:#f8e1de; --hl:#fff3b0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+header .kicker{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:38px;line-height:1.15;margin:4px 0 6px}
+.eq{color:var(--muted);font-size:19px;margin:0 0 6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+button{font:inherit;font-size:16px;font-weight:600;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{background:#f0eee8}
+button.primary{background:var(--ink);color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+section h2{margin:0 0 12px;font-size:24px;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;flex:none}
+ul.notes{margin:0;padding-left:22px}
+ul.notes li{margin:8px 0}
+input.blank{font:inherit;font-weight:700;width:9.5em;max-width:100%;border:none;border-bottom:3px solid var(--ink);background:var(--hl);padding:0 6px;text-align:center;border-radius:4px 4px 0 0}
+input.blank.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+input.blank.bad{background:var(--bad-soft);border-color:var(--bad)}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.part{border-radius:14px;padding:16px;border:2px solid}
+.part.a{border-color:var(--a);background:var(--a-soft)}
+.part.b{border-color:var(--b);background:var(--b-soft)}
+.part .big{font-size:44px;font-weight:800;line-height:1}
+.part.a .big{color:var(--a)} .part.b .big{color:var(--b)}
+.part .means{font-size:20px;margin:8px 0}
+.part .tip{font-size:16px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.word{font-weight:700;font-size:20px}
+td.parts-cell{font-family:ui-monospace,Consolas,monospace;font-size:17px;white-space:nowrap}
+.tag{display:inline-block;font-weight:700;border-radius:6px;padding:0 6px}
+.tag.a{background:var(--a-soft);color:var(--a)} .tag.b{background:var(--b-soft);color:var(--b)}
+.mean-reveal{cursor:pointer;color:transparent;background:repeating-linear-gradient(45deg,#ecebe6,#ecebe6 6px,#e2e0d9 6px,#e2e0d9 12px);border-radius:6px;padding:2px 6px;user-select:none}
+.mean-reveal.shown{color:var(--ink);background:none;padding:0}
+.q{padding:12px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:none}
+.q .sent{font-size:20px;margin-bottom:8px}
+.q .sent .gap{display:inline-block;min-width:5em;border-bottom:3px solid var(--ink);text-align:center;font-weight:700}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{border-width:2px;font-weight:600}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.sort-help{color:var(--muted);font-size:16px;margin:0 0 10px}
+.bank{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:#faf9f5}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.bin{border-radius:14px;border:3px solid;min-height:220px;padding:10px;display:flex;flex-direction:column}
+.bin.a{border-color:var(--a);background:var(--a-soft)} .bin.b{border-color:var(--b);background:var(--b-soft)}
+.bin h3{margin:2px 4px 10px;font-size:22px}
+.bin.a h3{color:var(--a)} .bin.b h3{color:var(--b)}
+.bin .drop{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;flex:1}
+.bin.over,.bank.over{outline:4px solid var(--hl)}
+.bin.target{cursor:pointer;box-shadow:0 0 0 4px var(--hl)}
+.cardw{font-weight:700;font-size:20px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 14px;cursor:grab;user-select:none;touch-action:manipulation}
+.cardw.sel{background:var(--hl);transform:translateY(-2px);box-shadow:0 3px 0 var(--ink)}
+.cardw.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cardw.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.score{font-weight:700;font-size:20px;margin-left:6px}
+.challenge{background:var(--hl);border-radius:12px;padding:12px 16px;font-weight:600}
+body.answers .mean-reveal{color:var(--ink);background:none;padding:0}
+@media (max-width:640px){
+  h1{font-size:30px}
+  .parts,.bins{grid-template-columns:1fr}
+  td.parts-cell{white-space:normal}
+  th:nth-child(2),td:nth-child(2){display:none}
+}
+@media print{
+  body{background:#fff} .toolbar,.no-print{display:none}
+  section{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Week 17 · Tuesday · Reading</div>
+  <h1>Suffixes: -er and -or</h1>
+  <p class="eq"><b>Essential question:</b> How do suffixes help me read new words?</p>
+  <div class="toolbar">
+    <button class="primary" id="checkAll">Check my notes</button>
+    <button id="toggleAns">Teacher: show answers</button>
+    <button id="resetAll">Start over</button>
+  </div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>What is a suffix?</h2>
+  <ul class="notes" id="whatList"></ul>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Meet the word parts</h2>
+  <div class="parts" id="partCards"></div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Break it apart</h2>
+  <p class="sort-help">Tap a hidden meaning to reveal it after the class guesses.</p>
+  <div id="exampleTables"></div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Use it in a sentence</h2>
+  <p class="sort-help">Pick the word that fits best.</p>
+  <div id="practice"></div>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Word sort</h2>
+  <p class="sort-help">Drag each word into the right group, or tap a word and then tap its group. Press <b>Check</b> when you are done.</p>
+  <div class="bank" id="bank" data-bin="bank"></div>
+  <div class="bins" id="bins"></div>
+  <div class="toolbar">
+    <button class="primary" id="checkSort">Check</button>
+    <button id="shuffleSort">Shuffle and try again</button>
+    <span class="score" id="sortScore" aria-live="polite"></span>
+  </div>
+</section>
+
+<section>
+  <div class="challenge">Challenge: Add -er or -or to these base words: sing, collect, build, conduct. Who is each person and what do they do?</div>
+</section>
+</main>
+
+<script>
+const DATA = {"what": [["A suffix is a word part added to the ", "end", " of a base word."], ["The suffixes -er and -or both mean ", "one who", ", a person who does something."], ["Base word + suffix = a ", "new word", "."]], "parts": [{"key": "er", "label": "-er", "meaning": "one who", "color": "a", "tip": "teach + er = teacher: one who teaches.", "examples": [["teacher", "teach + er", "one who teaches"], ["farmer", "farm + er", "one who farms"], ["painter", "paint + er", "one who paints"], ["writer", "write + er", "one who writes (drop the extra e!)"]]}, {"key": "or", "label": "-or", "meaning": "one who", "color": "b", "tip": "act + or = actor: one who acts.", "examples": [["actor", "act + or", "one who acts in plays or movies"], ["inventor", "invent + or", "one who invents new things"], ["visitor", "visit + or", "one who visits"], ["sailor", "sail + or", "one who sails"]]}], "practice": [["The ___ grew corn and kept cows on her land.", ["farmer", "actor", "sailor"], "farmer"], ["Thomas Edison was a famous ___.", ["painter", "inventor", "visitor"], "inventor"], ["Gwendolyn Brooks was a poet and a ___.", ["writer", "sailor", "inventor"], "writer"], ["The ___ steered the boat across the lake.", ["teacher", "sailor", "painter"], "sailor"], ["We had a ___ from another school in our class today.", ["visitor", "farmer", "writer"], "visitor"]], "sort_words": {"er": ["teacher", "farmer", "painter", "writer", "baker", "player"], "or": ["actor", "inventor", "visitor", "sailor", "editor", "director"]}};
+const $ = (s, r=document) => r.querySelector(s);
+const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const k in attrs){ if(k==="class") e.className=attrs[k]; else if(k==="text") e.textContent=attrs[k]; else e.setAttribute(k,attrs[k]); } kids.forEach(k=>e.append(k)); return e; };
+const norm = s => s.trim().toLowerCase().replace(/[^a-z ]/g,"").replace(/\s+/g," ");
+const blank = ans => { const i=el("input",{class:"blank","data-answer":ans,"aria-label":"fill in the blank",autocomplete:"off",spellcheck:"false"}); i.addEventListener("input",()=>i.classList.remove("ok","bad")); return i; };
+
+// 1. What is it
+DATA.what.forEach(([a,ans,b]) => $("#whatList").append(el("li",{},a,blank(ans),b)));
+
+// 2. Part cards
+DATA.parts.forEach(p => {
+  $("#partCards").append(el("div",{class:"part "+p.color},
+    el("div",{class:"big",text:p.label}),
+    el("div",{class:"means"},"means ",blank(p.meaning)),
+    el("div",{class:"tip",text:p.tip})));
+});
+
+// 3. Example tables
+DATA.parts.forEach(p => {
+  const tb = el("tbody");
+  p.examples.forEach(([w,parts,m]) => {
+    const pc = el("td",{class:"parts-cell"});
+    parts.split(" + ").forEach((bit,i,arr)=>{
+      const isKey = bit.replace("-","")===p.key;
+      pc.append(isKey ? el("span",{class:"tag "+p.color,text:bit}) : document.createTextNode(bit));
+      if(i<arr.length-1) pc.append(document.createTextNode(" + "));
+    });
+    const mr = el("span",{class:"mean-reveal",text:m,title:"tap to reveal",role:"button",tabindex:"0"});
+    const flip = ()=>mr.classList.toggle("shown");
+    mr.addEventListener("click",flip); mr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
+    tb.append(el("tr",{},el("td",{class:"word",text:w}),pc,el("td",{},mr)));
+  });
+  $("#exampleTables").append(el("table",{},
+    el("thead",{},el("tr",{},el("th",{text:"Word with "+p.label}),el("th",{text:"Parts"}),el("th",{text:"Meaning"}))),tb));
+});
+
+// 4. Practice
+DATA.practice.forEach(([s,opts,ans]) => {
+  const [pre,post] = s.split("___");
+  const gap = el("span",{class:"gap",text:" "});
+  const box = el("div",{class:"opts"});
+  opts.forEach(o => {
+    const b = el("button",{type:"button",text:o});
+    b.addEventListener("click",()=>{
+      if(o===ans){ box.querySelectorAll("button").forEach(x=>x.classList.remove("bad")); b.classList.add("ok"); gap.textContent=ans; }
+      else b.classList.add("bad");
+    });
+    box.append(b);
+  });
+  $("#practice").append(el("div",{class:"q"},el("div",{class:"sent"},pre,gap,post),box));
+});
+
+// 5. Word sort
+const bins = {};
+DATA.parts.forEach(p => {
+  const drop = el("div",{class:"drop"});
+  const bin = el("div",{class:"bin "+p.color,"data-bin":p.key},el("h3",{text:p.label+" = "+p.meaning}),drop);
+  bins[p.key] = drop;
+  $("#bins").append(bin);
+  wireTarget(bin, drop);
+});
+wireTarget($("#bank"), $("#bank"));
+let selected = null;
+function select(c){ if(selected) selected.classList.remove("sel"); selected = (selected===c)?null:c; if(selected) selected.classList.add("sel"); document.querySelectorAll(".bin").forEach(b=>b.classList.toggle("target",!!selected)); }
+function place(card, container){ card.classList.remove("ok","bad"); container.append(card); $("#sortScore").textContent=""; select(null); }
+function wireTarget(zone, container){
+  zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("over");});
+  zone.addEventListener("dragleave",()=>zone.classList.remove("over"));
+  zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("over");const c=document.getElementById(e.dataTransfer.getData("text/plain"));if(c)place(c,container);});
+  zone.addEventListener("click",e=>{ if(selected && !e.target.classList.contains("cardw")) place(selected,container); });
+}
+function buildSort(){
+  $("#bank").innerHTML=""; Object.values(bins).forEach(b=>b.innerHTML=""); $("#sortScore").textContent=""; selected=null;
+  const all=[]; for(const k in DATA.sort_words) DATA.sort_words[k].forEach(w=>all.push([w,k]));
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  all.forEach(([w,k],i)=>{
+    const c = el("div",{class:"cardw",draggable:"true",id:"w"+i,"data-key":k,text:w,tabindex:"0",role:"button"});
+    c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",c.id);});
+    c.addEventListener("click",e=>{e.stopPropagation();select(c);});
+    c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(c);}});
+    $("#bank").append(c);
+  });
+  document.querySelectorAll(".bin").forEach(b=>b.classList.remove("target"));
+}
+buildSort();
+$("#shuffleSort").addEventListener("click",buildSort);
+$("#checkSort").addEventListener("click",()=>{
+  let right=0,total=0;
+  for(const k in bins) bins[k].querySelectorAll(".cardw").forEach(c=>{ const ok=c.dataset.key===k; c.classList.toggle("ok",ok); c.classList.toggle("bad",!ok); if(ok) right++; });
+  document.querySelectorAll(".cardw").forEach(()=>total++);
+  const left=$("#bank").children.length;
+  $("#sortScore").textContent = right+" / "+total+" correct"+(left?" ("+left+" still to sort)":"")+(right===total?" 🎉":"");
+});
+
+// Toolbar
+$("#checkAll").addEventListener("click",()=>{
+  document.querySelectorAll("input.blank").forEach(i=>{ if(!i.value.trim()){i.classList.remove("ok","bad");return;} const ok=norm(i.value)===norm(i.dataset.answer); i.classList.toggle("ok",ok); i.classList.toggle("bad",!ok); });
+});
+$("#toggleAns").addEventListener("click",e=>{
+  const on = document.body.classList.toggle("answers");
+  e.target.textContent = on ? "Teacher: hide answers" : "Teacher: show answers";
+  document.querySelectorAll("input.blank").forEach(i=>{ if(on){ i.dataset.prev=i.value; i.value=i.dataset.answer; i.classList.add("ok"); i.classList.remove("bad"); } else { i.value=i.dataset.prev||""; i.classList.remove("ok","bad"); } });
+});
+$("#resetAll").addEventListener("click",()=>{
+  document.querySelectorAll("input.blank").forEach(i=>{i.value="";i.dataset.prev="";i.classList.remove("ok","bad");});
+  document.body.classList.remove("answers"); $("#toggleAns").textContent="Teacher: show answers";
+  document.querySelectorAll(".mean-reveal").forEach(m=>m.classList.remove("shown"));
+  document.querySelectorAll(".opts button").forEach(b=>b.classList.remove("ok","bad"));
+  document.querySelectorAll(".gap").forEach(g=>g.textContent=" ");
+  buildSort(); window.scrollTo({top:0,behavior:"smooth"});
+});
+</script>
+</body>
+</html>

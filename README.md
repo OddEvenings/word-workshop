@@ -39,3 +39,5 @@ Guided-notes pages with a word sort for roots and suffixes, in `word-parts/`. Op
 
 - `word-parts/latin-roots-aud-vis.html`: Latin roots aud (hear) and vis (see)
 - `word-parts/suffixes-en-ic.html`: suffixes -en (to make) and -ic (related to)
+- `word-parts/vowel-sounds-oi-oy.html`: vowel sounds oi (usually in the middle) and oy (usually at the end)
+- `word-parts/suffixes-er-or.html`: suffixes -er and -or (one who)
