@@ -42,3 +42,7 @@ Guided-notes pages with a word sort for roots and suffixes, in `word-parts/`. Op
 - `word-parts/vowel-sounds-oi-oy.html`: vowel sounds oi (usually in the middle) and oy (usually at the end)
 - `word-parts/suffixes-er-or.html`: suffixes -er and -or (one who)
 - `word-parts/suffixes-ity-ty.html`: suffixes -ity and -ty (state or quality of)
+
+## Spelling Practice
+
+`spelling-practice.html`: five levels of spelling practice with this week's words, getting harder each level (fill in missing letters, unscramble, right or wrong, listen and spell, then spell from the meaning like the quiz). Each level opens after the one before it, and stars are saved in the student's browser. It reads the same `words/` files, so it updates itself each week.
