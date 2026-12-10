@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Practice</title>
+<style>
+:root{--ink:#1f2a44;--mute:#5a6275;--acc:#5b5bd6;--soft:#eef0ff;--line:#d7dbea;--ok:#1d8a4e;--okbg:#e6f6ec;--bad:#c0392b;--badbg:#fdecea;--bg:#f6f7fc;--card:#fff;--gold:#e6a700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:30px;margin:0 0 4px}
+h2{font-size:24px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center;text-align:center}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--acc);padding:10px 18px;background:#fff;color:var(--acc);font-weight:700}
+button.on,button.primary{background:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.small{font-size:15px;padding:6px 12px}
+button.link{border:0;background:none;color:var(--mute);font-weight:600;text-decoration:underline;padding:4px}
+input.type{font:inherit;font-size:26px;letter-spacing:2px;text-align:center;width:100%;max-width:420px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+.hidden{display:none!important}
+.levels{display:grid;gap:12px}
+.lv{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;color:var(--ink);padding:14px 16px}
+.lv .n{width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:800}
+.lv b{display:block;font-size:20px}
+.lv span.d{color:var(--mute);font-weight:400;font-size:16px}
+.lv.locked{background:#f3f4f8;color:var(--mute)}
+.lv.locked .n{background:#e4e6ee;color:#8a90a2}
+.stars{font-size:22px;letter-spacing:2px;color:var(--gold);white-space:nowrap}
+.stars .off{color:#d5d8e2}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.clue{font-size:20px;text-align:center;margin:0 0 18px}
+.clue small{display:block;color:var(--mute);font-size:15px;margin-bottom:4px}
+.boxes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 18px}
+.bx{width:44px;height:54px;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:28px;font-weight:700;background:#fff;text-transform:lowercase}
+.bx.given{background:var(--soft);border-color:var(--soft)}
+input.bx{text-align:center;font:inherit;font-size:28px;font-weight:700;color:var(--acc);padding:0;border-style:dashed}
+input.bx:focus{border-style:solid;border-color:var(--acc)}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 16px}
+.tile{width:50px;height:56px;padding:0;font-size:28px;text-transform:lowercase;border-color:var(--acc)}
+.tile.used{visibility:hidden}
+.show{font-size:40px;font-weight:800;letter-spacing:3px;text-align:center;margin:4px 0 18px;padding:12px;border-radius:14px;background:var(--soft)}
+.fb{min-height:1.6em;text-align:center;font-weight:700;margin-top:14px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.fb .ans{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:10px;background:var(--okbg);color:var(--ok);font-size:24px;letter-spacing:2px}
+.done{text-align:center;padding:24px 10px}
+.done .big{font-size:30px;font-weight:800;margin-bottom:6px}
+.done .stars{font-size:40px}
+.missed{color:var(--mute);margin-top:10px}
+.word-list{columns:2;color:var(--mute);font-size:16px;margin:10px 0 0;padding-left:20px}
+@media (max-width:560px){.bx,.tile{width:36px;height:46px;font-size:22px}input.bx{font-size:22px}.show{font-size:30px}.word-list{columns:1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Spelling Practice</h1>
+  <p class="sub" id="subtitle">Get ready for the spelling quiz, one level at a time.</p>
+
+  <section id="pick" class="card">
+    <div style="font-weight:700;margin-bottom:10px">Pick your grade</div>
+    <div class="row"><button data-g="3">3rd grade</button><button data-g="4">4th grade</button></div>
+  </section>
+
+  <section id="map" class="hidden">
+    <div class="card">
+      <div class="top"><h2 id="listTitle">This week</h2><button class="small" id="chg">Change grade</button></div>
+      <div class="levels" id="levels"></div>
+      <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--mute)">See this week's words</summary><ul class="word-list" id="wl"></ul></details>
+    </div>
+    <div class="row center"><button class="link" id="reset">Start over from Level 1</button></div>
+  </section>
+
+  <section id="play" class="card hidden">
+    <div class="top"><h2 id="lvName"></h2><button class="small" id="quit">All levels</button></div>
+    <div id="lvCount" style="color:var(--mute);font-size:15px"></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div id="stage"></div>
+    <div class="fb" id="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="result" class="card hidden"></section>
+</main>
+
+<script>
+(function(){
+/* Words come from the same weekly files as Word Workshop, so this page updates itself every week. */
+var FILES={"3":"words/3rd-grade.txt","4":"words/4th-grade.txt"};
+/* Used only if the words file can't be loaded (for example, when this page is opened as a downloaded file). */
+var BACKUP={
+"3":"Title: Week 17 Vocab 3rd Grade\ncollaboration - Working together in a group to get a job done.\ndetermination - Not giving up and trying again until you succeed.\napprehensive - Worried that something bad might happen.\ndeflected - Made something that was moving go a different way.\nintercepted - Stopped something before it got where it was going.\nsymbiosis - Two partners working closely together so that both of them are helped.\nunity - People joining together for the same goal or idea.\ntechnical - Having to do with the basic skills you need for a sport or activity.\ncompetition - A contest between people or teams.\nsprawling - Spread out with arms and legs stretched wide.",
+"4":"Title: Week 17 Vocab 4th Grade\nsculpture - Art made by shaping or carving clay, stone, or wood.\ninspiration - Something that gives you an excited feeling and new ideas.\ndignified - Acting in a calm, serious, and proper way.\npolished - Done with great skill and no mistakes.\nhilarious - Very, very funny.\nflattered - Feeling honored or special because of what someone did or said.\nexpressive - Clearly showing your feelings.\ncreativity - The skill of inventing new ideas, especially in art.\nstunned - Shocked or amazed by something.\nregretted - Felt sorry about something and wished you had not done it.\nobservant - Good at noticing small details.\ntrampled - Stepped on and crushed or damaged."};
+
+var LEVELS=[
+ {name:"Fill in the Missing Letters",desc:"Some letters are missing. Type them in."},
+ {name:"Unscramble the Word",desc:"The letters are mixed up. Put them in order."},
+ {name:"Right or Wrong?",desc:"Is the word spelled right? If not, fix it."},
+ {name:"Listen and Spell",desc:"Hear the word and type it. You get the first letter."},
+ {name:"Quiz Ready",desc:"Read the meaning and spell the word with no hints, just like the quiz."}
+];
+
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function norm(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ")}
+
+function parse(txt){
+  var title="",out=[];
+  txt.split(/\r?\n/).forEach(function(line){
+    line=line.trim();if(!line||line.charAt(0)==="#")return;
+    var t=line.match(/^title\s*:\s*(.*)$/i);if(t){title=t[1].trim();return}
+    var m=line.match(/^(.+?)\s+[-–—]\s+(.+)$/);if(!m)return;
+    var w=m[1].trim().toLowerCase();if(!/^[a-z][a-z' -]*$/.test(w))return;
+    out.push({w:w,m:m[2].trim()});
+  });
+  return {title:title,words:out};
+}
+
+var grade=null,list=null,prog=null,run=null;
+function progKey(){return "ww-spellprac-"+grade+"-"+(list.title||"list")+"-"+list.words.map(function(x){return x.w}).join(",")}
+function loadProg(){try{prog=JSON.parse(lsGet(progKey()))}catch(e){prog=null}if(!prog||!prog.stars)prog={stars:[0,0,0,0,0]}}
+function saveProg(){lsSet(progKey(),JSON.stringify(prog))}
+function unlocked(i){return i===0||prog.stars[i-1]>0}
+
+async function pickGrade(g){
+  grade=g;lsSet("ww-grade",g);
+  var txt=null;
+  try{var r=await fetch(FILES[g]+"?v="+Date.now(),{cache:"no-store"});if(r.ok)txt=await r.text()}catch(e){}
+  list=txt?parse(txt):null;
+  if(!list||list.words.length<2)list=parse(BACKUP[g]);
+  loadProg();showMap();
+}
+
+function show(id){["pick","map","play","result"].forEach(function(s){$("#"+s).classList.toggle("hidden",s!==id)});window.scrollTo(0,0)}
+function starHtml(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":'<span class="off">★</span>';return '<span class="stars" aria-label="'+n+' of 3 stars">'+s+'</span>'}
+
+function showMap(){
+  stopSpeech();
+  $("#listTitle").textContent=list.title||((grade==="3"?"3rd":"4th")+" grade words");
+  $("#subtitle").textContent="Get ready for the spelling quiz, one level at a time. "+list.words.length+" words this week.";
+  $("#levels").innerHTML=LEVELS.map(function(L,i){
+    var open=unlocked(i);
+    return '<button class="lv'+(open?"":" locked")+'" data-lv="'+i+'"'+(open?"":" disabled")+'><span class="n">'+(open?i+1:"🔒")+'</span><span><b>Level '+(i+1)+': '+L.name+'</b><span class="d">'+(open?L.desc:"Finish Level "+i+" to open this level.")+'</span></span>'+starHtml(prog.stars[i])+'</button>';
+  }).join("");
+  $("#wl").innerHTML=list.words.map(function(x){return "<li>"+esc(x.w)+"</li>"}).join("");
+  document.querySelectorAll("#levels [data-lv]").forEach(function(b){b.onclick=function(){startLevel(+b.dataset.lv)}});
+  show("map");
+}
+
+/* ---------- helpers for each level ---------- */
+var VOWELS="aeiou";
+function misspell(w){
+  var others=list.words.map(function(x){return x.w});
+  var tries=[
+    function(){var i=1+Math.floor(Math.random()*(w.length-2));return w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2)},            /* swap two letters */
+    function(){var ds=[];for(var i=1;i<w.length;i++)if(w[i]===w[i-1])ds.push(i);if(!ds.length)return null;var i2=ds[Math.floor(Math.random()*ds.length)];return w.slice(0,i2)+w.slice(i2+1)}, /* drop a double letter */
+    function(){var c=[];for(var i=1;i<w.length-1;i++)if(/[bcdfglmnprst]/.test(w[i])&&w[i]!==w[i-1]&&w[i]!==w[i+1])c.push(i);if(!c.length)return null;var i2=c[Math.floor(Math.random()*c.length)];return w.slice(0,i2+1)+w[i2]+w.slice(i2+1)}, /* double a letter */
+    function(){var c=[];for(var i=1;i<w.length;i++)if(VOWELS.indexOf(w[i])>=0)c.push(i);if(!c.length)return null;var i2=c[Math.floor(Math.random()*c.length)];var opts=VOWELS.replace(w[i2],"");return w.slice(0,i2)+opts[Math.floor(Math.random()*opts.length)]+w.slice(i2+1)}, /* wrong vowel */
+    function(){var c=[];for(var i=1;i<w.length-1;i++)if(VOWELS.indexOf(w[i])>=0)c.push(i);if(!c.length)return null;var i2=c[Math.floor(Math.random()*c.length)];return w.slice(0,i2)+w.slice(i2+1)}, /* missing vowel */
+    function(){var sw=[["tion","sion"],["ture","cher"],["ous","us"],["ive","iv"],["ed","t"],["ph","f"],["ck","k"],["ity","ety"],["ence","ance"],["ant","ent"],["tt","t"],["ll","l"]];for(var k=0;k<sw.length;k++){var p=sw[k];var at=w.lastIndexOf(p[0]);if(at>0)return w.slice(0,at)+p[1]+w.slice(at+p[0].length)}return null} /* sound-alike ending */
+  ];
+  for(var n=0;n<40;n++){var f=tries[Math.floor(Math.random()*tries.length)];var s=f();if(s&&s!==w&&others.indexOf(s)<0&&/^[a-z' -]+$/.test(s))return s}
+  return w.slice(0,1)+w.slice(2,3)+w.slice(1,2)+w.slice(3);
+}
+function scramble(w){var s=w;for(var n=0;n<30&&s===w;n++)s=shuffle(w.split("")).join("");return s}
+function blanks(w){
+  var letters=[];for(var i=1;i<w.length;i++)if(/[a-z]/.test(w[i]))letters.push(i);
+  var count=Math.max(1,Math.round(w.length*0.4));
+  return shuffle(letters).slice(0,count).sort(function(a,b){return a-b});
+}
+var voice=null;
+function speak(w){
+  if(!("speechSynthesis" in window))return false;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.rate=.8;u.lang="en-US";speechSynthesis.speak(u);return true}catch(e){return false}
+}
+function stopSpeech(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- playing a level ---------- */
+function startLevel(lv){
+  run={lv:lv,queue:shuffle(list.words),total:list.words.length,cleared:0,firstTry:0,missed:[],tries:0,cur:null,busy:false};
+  $("#lvName").textContent="Level "+(lv+1)+": "+LEVELS[lv].name;
+  show("play");next();
+}
+function updateBar(){
+  $("#lvCount").textContent=run.cleared+" of "+run.total+" words done";
+  $("#barFill").style.width=(100*run.cleared/run.total)+"%";
+}
+function setFb(cls,html){var f=$("#fb");f.className="fb "+(cls||"");f.innerHTML=html||""}
+
+function next(){
+  updateBar();setFb("","");
+  if(!run.queue.length)return finish();
+  run.cur=run.queue.shift();run.tries=0;run.busy=false;
+  var w=run.cur.w,lv=run.lv,st=$("#stage"),clue='<p class="clue"><small>Meaning</small>'+esc(run.cur.m)+'</p>';
+  if(lv===0){
+    var hide=blanks(w);run.hide=hide;
+    st.innerHTML=clue+'<div class="boxes">'+w.split("").map(function(c,i){return hide.indexOf(i)>=0?'<input class="bx" maxlength="1" data-i="'+i+'" aria-label="Missing letter" autocomplete="off" autocapitalize="off" spellcheck="false">':'<span class="bx given">'+esc(c===" "?" ":c)+'</span>'}).join("")+'</div><div class="row center"><button class="primary" id="chk">Check</button></div>';
+    var ins=[].slice.call(st.querySelectorAll("input.bx"));
+    ins.forEach(function(inp,k){
+      inp.addEventListener("focus",function(){inp.select()});
+      inp.addEventListener("input",function(){inp.value=inp.value.replace(/[^a-zA-Z' -]/g,"").slice(-1).toLowerCase();if(inp.value&&ins[k+1])ins[k+1].focus()});
+      inp.addEventListener("keydown",function(e){if(e.key==="Backspace"&&!inp.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}if(e.key==="Enter")check()});
+    });
+    ins[0].focus();$("#chk").onclick=check;
+  }else if(lv===1){
+    var sc=scramble(w);run.built=[];
+    st.innerHTML=clue+'<div class="boxes" id="built"></div><div class="tiles" id="tiles">'+sc.split("").map(function(c,i){return '<button class="tile" data-t="'+i+'" data-c="'+esc(c)+'">'+esc(c===" "?"␣":c)+'</button>'}).join("")+'</div><div class="row center"><button id="undo">Undo</button><button id="clr">Clear</button><button class="primary" id="chk">Check</button></div><p class="center" style="color:var(--mute);font-size:15px;margin:12px 0 0">Tap the letters, or type them on the keyboard.</p>';
+    var draw=function(){$("#built").innerHTML=w.split("").map(function(_,i){var t=run.built[i];return '<span class="bx'+(t!=null?" given":"")+'">'+(t!=null?esc(st.querySelector('[data-t="'+t+'"]').dataset.c):"")+'</span>'}).join("");
+      st.querySelectorAll(".tile").forEach(function(b){b.classList.toggle("used",run.built.indexOf(+b.dataset.t)>=0)})};
+    st.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){if(run.busy||run.built.length>=w.length)return;run.built.push(+b.dataset.t);draw();if(run.built.length===w.length)check()}});
+    $("#undo").onclick=function(){if(run.busy)return;run.built.pop();draw()};
+    $("#clr").onclick=function(){if(run.busy)return;run.built=[];draw()};
+    $("#chk").onclick=check;
+    run.key=function(e){if(run.busy)return;var k=e.key.toLowerCase();
+      if(k==="backspace"){run.built.pop();draw();e.preventDefault();return}
+      if(k==="enter"){check();return}
+      if(k.length!==1)return;
+      var t=[].slice.call(st.querySelectorAll(".tile")).filter(function(b){return b.dataset.c===k&&run.built.indexOf(+b.dataset.t)<0})[0];
+      if(t){t.click();e.preventDefault()}};
+    draw();
+  }else if(lv===2){
+    run.shownRight=Math.random()<.45;run.shown=run.shownRight?w:misspell(w);run.fixing=false;
+    st.innerHTML=clue+'<div class="show" id="shown">'+esc(run.shown)+'</div><div class="row center" id="choose"><button class="primary" id="yes">It is spelled right</button><button id="no">It is spelled wrong</button></div><div id="fix" class="hidden"><p class="center" style="margin:0 0 10px">Type the word the right way:</p><div class="row center"><input class="type" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="row center" style="margin-top:12px"><button class="primary" id="chk">Check</button></div></div>';
+    $("#yes").onclick=function(){if(run.busy)return;if(run.shownRight)return right();wrongFinal("This one had a mistake.")};
+    $("#no").onclick=function(){if(run.busy)return;
+      if(run.shownRight){run.firstMiss=true;setFb("bad","Look again! This one was spelled right.");run.tries=1;return}
+      run.fixing=true;$("#choose").classList.add("hidden");$("#fix").classList.remove("hidden");var a=$("#ans");a.value="";a.focus()};
+    $("#ans").addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+    $("#chk").onclick=check;
+  }else{
+    var hint=lv===3;
+    st.innerHTML=(hint?'<div class="row center" style="margin-bottom:14px"><button class="primary" id="say">🔊 Hear the word</button></div>':'')+clue+
+      (hint?'<div class="boxes">'+w.split("").map(function(c,i){return '<span class="bx'+(i===0?" given":"")+'">'+(i===0?esc(c):"")+'</span>'}).join("")+'</div>':'')+
+      '<div class="row center"><input class="type" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(hint?"Type the whole word":"Type the word")+'"></div><div class="row center" style="margin-top:12px"><button class="primary" id="chk">Check</button></div>';
+    if(hint){$("#say").onclick=function(){if(!speak(w))setFb("bad","This computer can't read words aloud. Use the meaning and the first letter.")};setTimeout(function(){speak(w)},250)}
+    var a=$("#ans");a.focus();a.addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+    $("#chk").onclick=check;
+  }
+}
+document.addEventListener("keydown",function(e){if(run&&run.lv===1&&run.key&&!$("#play").classList.contains("hidden")&&document.activeElement.tagName!=="INPUT")run.key(e)});
+
+function attempt(){
+  var w=run.cur.w,lv=run.lv;
+  if(lv===0){var ins=[].slice.call(document.querySelectorAll("#stage input.bx"));if(ins.some(function(i){return!i.value}))return null;var arr=w.split("");ins.forEach(function(i){arr[+i.dataset.i]=i.value.toLowerCase()});return arr.join("")}
+  if(lv===1){if(run.built.length<w.length)return null;return run.built.map(function(t){return document.querySelector('#stage [data-t="'+t+'"]').dataset.c}).join("")}
+  var v=norm($("#ans").value);return v||null;
+}
+function check(){
+  if(run.busy)return;
+  var a=attempt();
+  if(a===null){setFb("bad",run.lv<2?"Fill in every letter first.":"Type the word first.");return}
+  if(a===run.cur.w)return right();
+  run.tries++;
+  if(run.tries<2){
+    var hint=run.lv===0?"Not quite. Check the letters you typed and try again.":run.lv===1?"Not quite. Try a different order.":"Not quite. Look closely and try one more time.";
+    setFb("bad",hint);
+    if(run.lv===1){run.built=[];document.querySelectorAll("#stage .tile").forEach(function(b){b.classList.remove("used")});document.querySelectorAll("#built .bx").forEach(function(b){b.textContent="";b.classList.remove("given")})}
+    if(run.lv===0){document.querySelectorAll("#stage input.bx").forEach(function(i){if(run.cur.w[+i.dataset.i]!==i.value)i.value=""});var f=[].slice.call(document.querySelectorAll("#stage input.bx")).filter(function(i){return!i.value})[0];if(f)f.focus()}
+    if(run.lv>=2){var el=$("#ans");el.select();el.focus()}
+    return;
+  }
+  wrongFinal("Here is how to spell it.");
+}
+function right(){
+  run.busy=true;
+  var first=run.tries===0&&!run.firstMiss;
+  if(first&&!run.cur.again)run.firstTry++;
+  run.firstMiss=false;run.cleared++;updateBar();
+  setFb("ok",["Great spelling!","You got it!","Nice work!","Correct!","Super!"][Math.floor(Math.random()*5)]);
+  setTimeout(next,900);
+}
+function wrongFinal(msg){
+  run.busy=true;
+  if(run.missed.indexOf(run.cur.w)<0)run.missed.push(run.cur.w);
+  setFb("bad",esc(msg)+'<br><span class="ans">'+esc(run.cur.w)+'</span><br><button class="primary" id="go" style="margin-top:10px">Next</button>');
+  run.queue.push({w:run.cur.w,m:run.cur.m,again:true});
+  var g=$("#go");g.focus();g.onclick=function(){run.firstMiss=false;next()};
+}
+function finish(){
+  stopSpeech();
+  var pct=run.firstTry/run.total,stars=pct>=.9?3:pct>=.7?2:1,lv=run.lv;
+  if(stars>prog.stars[lv])prog.stars[lv]=stars;saveProg();
+  var nextLv=lv+1<LEVELS.length;
+  $("#result").innerHTML='<div class="done"><div class="big">'+(lv===4?"You are quiz ready!":"Level "+(lv+1)+" done!")+'</div>'+starHtml(stars)+
+    '<p>You spelled <b>'+run.firstTry+' of '+run.total+'</b> words right on the first try.</p>'+
+    (run.missed.length?'<p class="missed">Words to practice: <b>'+run.missed.map(esc).join(", ")+'</b></p>':'<p class="missed">No misses. Amazing!</p>')+
+    (stars<3?'<p class="missed">Spell '+Math.ceil(run.total*(stars===1?.7:.9))+' of '+run.total+' right on the first try to earn '+(stars+1)+' stars.</p>':'')+
+    '<div class="row center" style="margin-top:16px">'+(nextLv?'<button class="primary" id="nx">Go to Level '+(lv+2)+'</button>':'')+'<button id="ag">Play this level again</button><button id="mp">All levels</button></div></div>';
+  if(nextLv)$("#nx").onclick=function(){startLevel(lv+1)};
+  $("#ag").onclick=function(){startLevel(lv)};
+  $("#mp").onclick=showMap;
+  show("result");
+}
+
+document.querySelectorAll("#pick [data-g]").forEach(function(b){b.onclick=function(){pickGrade(b.dataset.g)}});
+$("#chg").onclick=function(){show("pick")};
+$("#quit").onclick=showMap;
+$("#reset").onclick=function(){if(!list)return;prog={stars:[0,0,0,0,0]};saveProg();showMap()};
+var saved=lsGet("ww-grade");if(FILES[saved])pickGrade(saved);else show("pick");
+})();
+</script>
+</body>
+</html>
