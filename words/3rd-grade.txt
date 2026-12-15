@@ -2,15 +2,13 @@
 # Put one word per line like this:  word - meaning
 # Lines that start with # are notes and are skipped.
 
-Title: Week 17 Vocab 3rd Grade
+Title: Week 18 Vocab 3rd Grade
 
-collaboration - Working together in a group to get a job done.
-determination - Not giving up and trying again until you succeed.
-apprehensive - Worried that something bad might happen.
-deflected - Made something that was moving go a different way.
-intercepted - Stopped something before it got where it was going.
-symbiosis - Two partners working closely together so that both of them are helped.
-unity - People joining together for the same goal or idea.
-technical - Having to do with the basic skills you need for a sport or activity.
-competition - A contest between people or teams.
-sprawling - Spread out with arms and legs stretched wide.
+captain - The leader of a team.
+force - The pushing or pulling effect that one thing has on another.
+finals - In sports, the last games of a competition to show which team or player is best.
+meets - Events where swimmers or runners take part in races.
+upset - Sad or unhappy about something.
+concentrated - Focused all your thoughts on something.
+disappointed - Sad that something didn't happen the way that you wanted it to.
+personal - Connected to and only about one person.
