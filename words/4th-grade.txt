@@ -2,17 +2,12 @@
 # Put one word per line like this:  word - meaning
 # Lines that start with # are notes and are skipped.
 
-Title: Week 17 Vocab 4th Grade
+Title: Week 18 Vocab 4th Grade
 
-sculpture - Art made by shaping or carving clay, stone, or wood.
-inspiration - Something that gives you an excited feeling and new ideas.
-dignified - Acting in a calm, serious, and proper way.
-polished - Done with great skill and no mistakes.
-hilarious - Very, very funny.
-flattered - Feeling honored or special because of what someone did or said.
-expressive - Clearly showing your feelings.
-creativity - The skill of inventing new ideas, especially in art.
-stunned - Shocked or amazed by something.
-regretted - Felt sorry about something and wished you had not done it.
-observant - Good at noticing small details.
-trampled - Stepped on and crushed or damaged.
+curator - The person who is in charge of the works of art or objects in a museum.
+foreground - The area of a picture or photograph that is closest to the viewer.
+background - The things shown behind the subject of a picture or photograph.
+rhythmic - Having a pattern of sounds, movements, or beats that repeat.
+distinctive - Standing out in a way that makes it different or unusual.
+highlight - To call attention to something.
+horizontal - Level with the ground.
